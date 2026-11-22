@@ -195,7 +195,8 @@ body[data-nav-open="true"] .sidebar { transform: translateX(0); }
   background: var(--brand-amber-soft);
   color: var(--text);
 }
-.sidebar nav.primary a[aria-current="page"] {
+.sidebar nav.primary a[aria-current="page"],
+.sidebar nav.primary a[aria-current="true"] {
   background: var(--brand-amber-soft);
   border-left-color: var(--brand-green);
   color: var(--text);

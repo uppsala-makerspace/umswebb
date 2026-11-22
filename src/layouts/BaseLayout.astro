@@ -19,10 +19,15 @@ const openMenuLabel = lang === 'sv' ? 'Öppna menyn' : 'Open menu';
 const closeMenuLabel = lang === 'sv' ? 'Stäng menyn' : 'Close menu';
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
-function isActive(href: string) {
-  if (href.startsWith('http')) return false;
+/* `page` on the link to this very page; `true` on the link to the section a
+ * subpage belongs to (/aktiviteter/ on /aktiviteter/<id>/), styled the same.
+ * The home pages are only ever current themselves: every path is under them. */
+function currentFor(href: string): 'page' | 'true' | undefined {
+  if (href.startsWith('http')) return undefined;
   const target = href.replace(/\/+$/, '') || '/';
-  return target === currentPath;
+  if (target === currentPath) return 'page';
+  if (href === homeHref) return undefined;
+  return currentPath.startsWith(`${target}/`) ? 'true' : undefined;
 }
 
 const layoutClass = prose ? 'layout prose' : 'layout';
@@ -93,7 +98,7 @@ const ogLocale = lang === 'sv' ? 'sv_SE' : 'en_GB';
           <ul>
             {primaryNav.map((item, i) => {
               const href = item.href[lang];
-              const active = isActive(href);
+              const current = currentFor(href);
               const startsExternals = item.external && i > 0 && !primaryNav[i - 1].external;
               return (
                 <>
@@ -101,7 +106,7 @@ const ogLocale = lang === 'sv' ? 'sv_SE' : 'en_GB';
                   <li>
                     <a
                       href={href}
-                      aria-current={active ? 'page' : undefined}
+                      aria-current={current}
                       {...(item.external ? { rel: 'noopener', target: '_blank' } : {})}
                     >{item.label[lang]}{item.external && <span class="ext" aria-hidden="true">↗</span>}</a>
                   </li>

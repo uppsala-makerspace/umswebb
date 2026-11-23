@@ -3,7 +3,7 @@ translationKey: "om"
 title: "About the association"
 description: "What Uppsala Makerspace is, who runs it, and how to reach us."
 lang: "en"
-slug: about
+slug: "about"
 draft: false
 ---
 
@@ -44,9 +44,8 @@ of the members' projects and questions are discussed too.
 
 Postal address:  
 Uppsala Makerspace  
-c/o Matthias Palmér  
-Ringgatan 2E  
-752 17 Uppsala  
+Ekebybruk 6M  
+752 63 Uppsala
 Sweden
 
 Organisation number: 802490-8900

@@ -25,9 +25,8 @@ De snabba diskussionerna förs i vår chatt på Slack — [gå med här](https:/
 
 Postadress:  
 Uppsala Makerspace  
-c/o Matthias Palmér  
-Ringgatan 2E  
-752 17 Uppsala
+Ekebybruk 6M  
+752 63 Uppsala
 
 Organisationsnummer: 802490-8900
 

@@ -7,7 +7,7 @@ slug: "our-space"
 draft: false
 ---
 
-Our space has the tools and the room to build, construct and create, both small
+Our space at Ekebybruk 6M has the tools and the room to build, construct and create, both small
 things and large. It is also where you will often meet other creative and
 knowledgeable people.
 

@@ -5,7 +5,7 @@ lang: "sv"
 draft: false
 ---
 
-I vår lokal finns verktyg och utrymme för att bygga, konstruera och skapa både smått och stort. Här kan du ofta träffa andra kreativa och kunniga människor.
+I vår lokal på Ekebybruk 6M finns verktyg och utrymme för att bygga, konstruera och skapa både smått och stort. Här kan du ofta träffa andra kreativa och kunniga människor.
 
 ## Karta över lokalen
 

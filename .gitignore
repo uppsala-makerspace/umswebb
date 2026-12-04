@@ -31,3 +31,6 @@ pnpm-debug.log*
 !.vscode/launch.json
 !.vscode/settings.json
 *.swp
+
+# Overpass answers cached by scripts/build-location-maps.mjs
+scripts/.cache/

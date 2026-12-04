@@ -33,44 +33,24 @@ our routines.
 
 ## Getting here
 
-Our makerspace is in Ekebybruk, west of central Uppsala. The space is at ground
-level, and there is both paid and free parking nearby (see further down the
-page). We offer workspaces and storage for our lab members, and there are tools
+Our makerspace is at **Ekebybruk 6M, 752 63 Uppsala**, in Ekeby west of central
+Uppsala. The space is at ground level, and there is both paid and free parking
+nearby (see below). We offer workspaces and storage for our lab members, and there are tools
 and machines for working on whatever you are making.
 
-<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d250.49909667982595!2d17.607732591264273!3d59.84926018437596!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x465fcbfe6c7d0f35%3A0x7f97f8bc0312a608!2sUppsala%20Makerspace!5e0!3m2!1sen!2sse!4v1609627844874!5m2!1sen!2sse" style="border:0;" allowfullscreen aria-hidden="false" tabindex="0" width="780" height="450" frameborder="0"></iframe>
-
-The pictures below show how to find our makerspace as you approach Ekebybruk 6M
-from Vänortsgatan.
-
-<div class="gallery" data-gallery aria-label="The way to Uppsala Makerspace">
-
-[![Ekebybruk 6M seen from Vänortsgatan](/uploads/wp/ekebybruk_framsida.jpg)](/uploads/wp/ekebybruk_framsida.jpg)
-
-[![The side of the building, where you turn in](/uploads/wp/ekebybruk_sida.jpg)](/uploads/wp/ekebybruk_sida.jpg)
-
-[![The facade at Uppsala Makerspace](/uploads/wp/ums_fasad.jpg)](/uploads/wp/ums_fasad.jpg)
-
-[![The outer door into the stairwell](/uploads/wp/ums_ytterdörr.jpg)](/uploads/wp/ums_ytterdörr.jpg)
-
-[![The inner door into the space](/uploads/wp/ums_innerdörr.jpg)](/uploads/wp/ums_innerdörr.jpg)
-
+<div class="location-maps">
+<figure><img src="/maps/uppsala-en.svg" width="800" height="550" alt="Map of Uppsala. Uppsala Makerspace is in Ekeby, about two kilometres west of the city centre and Uppsala Central Station."><figcaption>Uppsala — we are in Ekeby, west of the city centre. The dashed box shows the map below.</figcaption></figure>
+<figure><img src="/maps/ekeby-en.svg" width="800" height="640" alt="Map of Ekeby bruk. Uppsala Makerspace is at Ekeby Bruk 6M by Vänortsgatan, with a car park next to it and more parking by the Coop a short walk north and at the Ekebyvallen sports ground to the east."><figcaption>Ekeby bruk with the nearest bus stops and the car parks P1–P3, described below.</figcaption></figure>
 </div>
 
-## Parking
+[Open in Google Maps](https://www.google.com/maps/search/?api=1&query=Uppsala%20Makerspace%2C%20Ekeby%20Bruk%206M%2C%20Uppsala) for directions.
 
-There is both paid and free parking near the space. Here are the options.
+There are three car parks nearby, marked P1–P3 on the map:
 
-### Ekebybruk 6M (20 m — paid)
+1. **Next to the space, Ekebybruk 6M** (20 m, paid). It costs about 100 kr per day. You can pay with the AimoPark app, or by card in the machine.
 
-Right next to the space there is a paid car park: 10 kr per hour and 40 kr per
-day. You can pay with the MobilPark app, or by card in the machine.
+2. **At the Ekebyvallen sports ground** (about 250 m, paid). The car park is east of Ekebyvägen, by
+   the sports ground, and costs 5 kr per hour.
 
-![](/uploads/wp/ekeby_parkering.jpg)
-
-### By the Coop supermarket (300 m — 2 hours free)
-
-Next to the Coop there is a car park where you can stay free of charge for two
-hours. As far as we have seen and experienced, no parking disc is required.
-
-<iframe src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d1963.9902323487815!2d17.60524409762972!3d59.851071283917996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sse!4v1770843782283!5m2!1sen!2sse" width="600" height="450" style="border:0;" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+3. **By the Coop supermarket** (300 m, two hours free). As far as we have seen and experienced,
+   no parking disc is required.

@@ -12,7 +12,8 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "maps": "node scripts/build-location-maps.mjs"
   },
   "dependencies": {
     "astro": "^6.1.7",

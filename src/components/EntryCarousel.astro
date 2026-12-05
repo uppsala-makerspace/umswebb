@@ -1,7 +1,7 @@
 ---
-/* Carousel of workshops and areas of interest — one card at a time, with tags
- * above and chevrons over the card. Shared by the Swedish and English home
- * pages; everything language-dependent is in `LABELS`.
+/* Carousel of the workshops — one card at a time, with tags above and chevrons
+ * over the card. Shared by the Swedish and English workshop pages; everything
+ * language-dependent is in `LABELS`.
  *
  * The track is a native scroll-snap container, so swiping and keyboard
  * scrolling work on their own; the script below adds the arrows and tags, keeps
@@ -21,9 +21,8 @@ const LABELS = {
   sv: {
     carousel: 'karusell',
     card: 'kort',
-    headingLong: 'Våra verkstäder och intresseområden',
-    headingShort: 'Verkstäder och intressen',
-    choose: 'Välj verkstad eller intresseområde',
+    region: 'Våra verkstäder',
+    choose: 'Välj verkstad',
     show: 'Visa',
     of: 'av',
     prev: 'Föregående kort',
@@ -32,9 +31,8 @@ const LABELS = {
   en: {
     carousel: 'carousel',
     card: 'card',
-    headingLong: 'Our workshops and areas of interest',
-    headingShort: 'Workshops and interests',
-    choose: 'Choose a workshop or area of interest',
+    region: 'Our workshops',
+    choose: 'Choose a workshop',
     show: 'Show',
     of: 'of',
     prev: 'Previous card',
@@ -48,14 +46,8 @@ const t = LABELS[lang];
   data-layout="carousel"
   data-carousel
   aria-roledescription={t.carousel}
-  aria-label={t.headingLong}
+  aria-label={t.region}
 >
-  {/* Short heading on narrow screens so it stays on one line. */}
-  <h2>
-    <span class="ec-heading-long">{t.headingLong}</span>
-    <span class="ec-heading-short">{t.headingShort}</span>
-  </h2>
-
   {/* Tags do double duty: they show at a glance what exists, and they're the
       shortcut to each card. */}
   <ol class="ec-tags" aria-label={t.choose}>
@@ -95,23 +87,6 @@ const t = LABELS[lang];
 </section>
 
 <style>
-  .ec h2 {
-    margin: 0 0 16px;
-    font-size: 1.5rem;
-  }
-  /* Long heading on desktop, short one on mobile so it stays on a single line. */
-  .ec-heading-short {
-    display: none;
-  }
-  @media (max-width: 767px) {
-    .ec-heading-long {
-      display: none;
-    }
-    .ec-heading-short {
-      display: inline;
-    }
-  }
-
   .ec-track {
     list-style: none;
     margin: 0;

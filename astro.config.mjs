@@ -30,6 +30,11 @@ const umsData = {
 
 export default defineConfig({
   integrations: [umsData],
+  // Old addresses of pages that have moved, kept working for links and bookmarks.
+  redirects: {
+    '/vad-vi-gor': '/verkstader/',
+    '/en/what-we-do': '/en/workshops/',
+  },
   // Staging is https://beta.uppsalamakerspace.se — set UMS_SITE_URL there so
   // absolute URLs do not point at production.
   site: process.env.UMS_SITE_URL || 'https://www.uppsalamakerspace.se',

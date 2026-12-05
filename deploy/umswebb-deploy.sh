@@ -148,7 +148,7 @@ step "checking build output"
 # The build already fails when the members API can't be read, but check that
 # what came back is a whole site, API data included, before it goes live.
 [[ -f "$STAGE/index.html" ]] || fail "no index.html in build output — refusing to publish"
-[[ -f "$STAGE/vad-vi-gor/index.html" ]] || fail "no vad-vi-gor/index.html in build output — refusing to publish"
+[[ -f "$STAGE/verkstader/index.html" ]] || fail "no verkstader/index.html in build output — refusing to publish"
 [[ -n "$(ls -A "$STAGE/ums-data" 2>/dev/null)" ]] || fail "no ums-data/ in build output — refusing to publish"
 [[ -s "$STAGE/.deployed-sha" ]] || fail "no .deployed-sha in build output"
 sha=$(tr -cd '0-9a-f' < "$STAGE/.deployed-sha")

@@ -14,7 +14,7 @@ export type NavItem = {
 
 export const primaryNav: NavItem[] = [
   { href: { sv: '/',                 en: '/en/' },                 label: { sv: 'Start',          en: 'Home' } },
-  { href: { sv: '/vad-vi-gor/',      en: '/en/what-we-do/' },      label: { sv: 'Vad vi gör',     en: 'What we do' } },
+  { href: { sv: '/verkstader/',      en: '/en/workshops/' },       label: { sv: 'Verkstäder',     en: 'Workshops' } },
   { href: { sv: '/lokalen/',         en: '/en/our-space/' },       label: { sv: 'Vår lokal',      en: 'Our space' } },
   { href: { sv: '/bli-medlem/',      en: '/en/become-a-member/' }, label: { sv: 'Bli medlem',     en: 'Become a member' } },
   { href: { sv: '/aktiviteter/',     en: '/en/activities/' },      label: { sv: 'Aktiviteter',    en: 'Activities' } },

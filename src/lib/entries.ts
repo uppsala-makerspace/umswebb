@@ -232,7 +232,9 @@ export type Occasion = {
   category?: Record<Locale, string>;
   /** The room's name from the floor plans. */
   place?: Record<Locale, string>;
-  workshop?: { id: string; name: Record<Locale, string> };
+  /** What it is shown at: a workshop, an area of interest or a course. Only a
+   * workshop has a page of its own. */
+  workshop?: { id: string; name: Record<Locale, string>; kind: string };
   /** In kronor; absent when free. */
   cost?: number;
   membersOnly: boolean;
@@ -258,7 +260,9 @@ export type Activity = {
   text?: Record<Locale, string>;
   category?: Record<Locale, string>;
   place?: Record<Locale, string>;
-  workshop?: { id: string; name: Record<Locale, string> };
+  /** What it is shown at: a workshop, an area of interest or a course. Only a
+   * workshop has a page of its own. */
+  workshop?: { id: string; name: Record<Locale, string>; kind: string };
   /** The course it is given in, when it is: one enrols in a semester of it. */
   course?: { id: string; name: Record<Locale, string> };
   cost?: number;
@@ -540,7 +544,7 @@ function describer(data: PublicData) {
       course: workshop && isCourse(workshop) ? { id: workshop.id, name: workshop.name } : undefined,
       category: source.category ? categoryById.get(source.category) : undefined,
       place: space ? spaceByKey.get(spaceKey(space.spaceId, space.floor)) : undefined,
-      workshop: workshop ? { id: workshop.id, name: workshop.name } : undefined,
+      workshop: workshop ? { id: workshop.id, name: workshop.name, kind: workshop.kind } : undefined,
       cost: source.cost,
       membersOnly: source.membersOnly ?? false,
       registration: source.registration ?? ('none' as const),

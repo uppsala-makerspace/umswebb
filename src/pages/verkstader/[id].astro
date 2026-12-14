@@ -1,0 +1,27 @@
+---
+/* One workshop's page, for every workshop published in umsme. The id follows
+ * the workshop's Swedish name, so renaming it moves the page. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkshopPage from '../../components/WorkshopPage.astro';
+import { getActivities, getEntries, type Activity, type Entry } from '../../lib/entries';
+import { plainText } from '../../lib/activityText';
+
+export async function getStaticPaths() {
+  const activities = await getActivities();
+  return (await getEntries())
+    .filter(entry => entry.kind === 'workshop')
+    .map(workshop => ({
+      params: { id: workshop.id },
+      props: { workshop, activities: activities.filter(activity => activity.workshop?.id === workshop.id) },
+    }));
+}
+
+const { workshop, activities } = Astro.props as { workshop: Entry; activities: Activity[] };
+---
+<BaseLayout
+  title={`${workshop.name.sv} — Uppsala Makerspace`}
+  description={plainText(workshop.text.sv).slice(0, 160) || workshop.name.sv}
+  lang="sv"
+>
+  <WorkshopPage workshop={workshop} activities={activities} lang="sv" />
+</BaseLayout>

@@ -1,0 +1,23 @@
+---
+/* The workshops, from the members API: a card each, leading to its own page.
+ * Areas of interest are left out. The carousel (`EntryCarousel`) is kept, but
+ * not shown for now, until we see whether it fits in somewhere else. */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import WorkshopGrid from '../../../components/WorkshopGrid.astro';
+import { getEntries } from '../../../lib/entries';
+
+const workshops = (await getEntries()).filter(entry => entry.kind === 'workshop');
+---
+<BaseLayout
+  title="Workshops — Uppsala Makerspace"
+  description="The workshops at Uppsala Makerspace."
+  lang="en"
+>
+  <h1>Workshops</h1>
+  <p>
+    Our workshops are rooms with machines and tools for different materials and
+    techniques.
+  </p>
+
+  <WorkshopGrid workshops={workshops} lang="en" />
+</BaseLayout>

@@ -12,7 +12,7 @@ import ActivityIcon from './ActivityIcon.astro';
 import RegistrationIcon from './RegistrationIcon.astro';
 import { toParagraphs } from '../lib/richtext';
 import type { Locale, Occasion } from '../lib/entries';
-import { activityHref, noSignUpText } from '../lib/activityText';
+import { activityHref, noSignUpText, workshopHref, workshopOf } from '../lib/activityText';
 
 interface Props {
   occasions: Occasion[];
@@ -52,6 +52,7 @@ const LABELS = {
     expand: 'Visa hela beskrivningen',
     activityMore: 'Läs mer om aktiviteten',
     activityIcon: (name: string) => `Läs mer om aktiviteten ${name}`,
+    workshopMore: (name: string) => `Om ${name}`,
     registration: { required: 'Anmälan krävs', optional: 'Anmälan möjlig' },
     seatsLeft: (left: number, all: number) => `${left} av ${all} platser kvar`,
     full: 'Fullbokat',
@@ -70,6 +71,7 @@ const LABELS = {
     expand: 'Show the full description',
     activityMore: 'Read more about the activity',
     activityIcon: (name: string) => `Read more about the activity ${name}`,
+    workshopMore: (name: string) => `About ${name}`,
     registration: { required: 'Registration required', optional: 'Registration optional' },
     seatsLeft: (left: number, all: number) => `${left} of ${all} seats left`,
     full: 'Fully booked',
@@ -159,6 +161,9 @@ for (const occasion of occasions) {
           // The activity's page, for an occasion that is one of an activity's.
           const activity = linkActivity ? occasion.activity : undefined;
           const activityPage = activity && activityHref(activity.id, lang);
+          // The workshop's page, beside the activity's; left out where the
+          // occasions are listed on a page of their own activity already.
+          const workshop = linkActivity ? workshopOf(occasion) : undefined;
           const signup = past ? [] : signUp(occasion);
           const seats = seatsShort(occasion);
           const regDetail = signup.length > 0 && (
@@ -220,14 +225,14 @@ for (const occasion of occasions) {
                     </p>
                   )}
                 </div>
-                {paragraphs.length > 0 || image || activity ? (
+                {paragraphs.length > 0 || image || activity || workshop ? (
                   /* With sign-up, a photo or an activity the occasion always
                    * folds out, whether or not the text fits on its line: that
                    * is where the photo shows and the icons are put into words. */
                   <div
                     class="oc-desc"
                     data-oc-desc
-                    data-always={signup.length > 0 || image || activity ? '' : undefined}
+                    data-always={signup.length > 0 || image || activity || workshop ? '' : undefined}
                   >
                     <div class="oc-desc-text" id={`${occasion.id}-desc`}>
                       {paragraphs.map(html => <p set:html={html} />)}
@@ -244,6 +249,12 @@ for (const occasion of occasions) {
                         <p class="oc-act-link">
                           <ActivityIcon />
                           <a href={activityPage}>{t.activityMore}</a>
+                        </p>
+                      )}
+                      {workshop && (
+                        <p class="oc-act-link">
+                          <ActivityIcon />
+                          <a href={workshopHref(workshop.id, lang)}>{t.workshopMore(workshop.name[lang])}</a>
                         </p>
                       )}
                       {regDetail}

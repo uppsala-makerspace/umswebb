@@ -40,6 +40,15 @@ const LABELS = {
 export const activityHref = (id: string, lang: Locale) =>
   lang === 'sv' ? `/aktiviteter/${id}/` : `/en/activities/${id}/`;
 
+/** Where a workshop's page is. */
+export const workshopHref = (id: string, lang: Locale) =>
+  lang === 'sv' ? `/verkstader/${id}/` : `/en/workshops/${id}/`;
+
+/** The workshop an activity or occasion is held in, when that has a page:
+ * areas of interest have none, and a course says so in its own words. */
+export const workshopOf = (thing: { workshop?: { id: string; name: Record<Locale, string>; kind: string } }) =>
+  thing.workshop?.kind === 'workshop' ? thing.workshop : undefined;
+
 /** Where a course's page is: beside the activities, as entry ids never clash. */
 export const courseHref = activityHref;
 
@@ -56,11 +65,16 @@ export function duration(minutes: number, lang: Locale): string {
 }
 
 /** Category · place · duration · members only · cost, whichever it has. */
-export function activityMeta(activity: Activity, lang: Locale): string[] {
+export function activityMeta(
+  activity: Activity,
+  lang: Locale,
+  /** Leave out the workshop's name, where it is said with a link instead. */
+  { workshop = true } = {}
+): string[] {
   const t = LABELS[lang];
   return [
     activity.category?.[lang],
-    activity.place?.[lang] ?? activity.workshop?.name[lang],
+    activity.place?.[lang] ?? (workshop ? activity.workshop?.name[lang] : undefined),
     activity.durationMinutes ? duration(activity.durationMinutes, lang) : undefined,
     activity.membersOnly ? t.membersOnly : undefined,
     activity.cost !== undefined ? t.cost(activity.cost) : undefined,

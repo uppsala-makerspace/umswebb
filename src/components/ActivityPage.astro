@@ -7,7 +7,7 @@
 import OccasionList from './OccasionList.astro';
 import RegistrationIcon from './RegistrationIcon.astro';
 import { toParagraphs } from '../lib/richtext';
-import { activityMeta, activitySignUp, courseHref } from '../lib/activityText';
+import { activityMeta, activitySignUp, courseHref, workshopHref, workshopOf } from '../lib/activityText';
 import type { Activity, Locale } from '../lib/entries';
 
 interface Props {
@@ -30,6 +30,7 @@ const LABELS = {
     noneWhat: 'Ingen anmälan behövs',
     noneWhere: 'Det är bara att komma.',
     inCourse: 'Ingår i',
+    heldIn: 'Hålls i',
     courseWhere: 'Man anmäler sig till en hel termin i appen för medlemmar.',
   },
   en: {
@@ -43,6 +44,7 @@ const LABELS = {
     noneWhat: 'No registration needed',
     noneWhere: 'Just come along.',
     inCourse: 'Part of',
+    heldIn: 'Held in',
     courseWhere: 'One enrols for a whole term in the member app.',
   },
 };
@@ -52,7 +54,7 @@ const t = LABELS[lang];
 // short, so the page says so; a shorter one is all there is.
 const PAST_CAP = 10;
 
-const meta = activityMeta(activity, lang);
+
 const signup = activitySignUp(activity, lang);
 const signsUp = activity.registration !== 'none';
 // In a course, one enrols in a semester rather than for each occasion.
@@ -62,6 +64,9 @@ const courseSignUp = course && !signsUp;
 const back = course
   ? { href: courseHref(course.id, lang), label: course.name[lang] }
   : { href: t.backHref, label: t.back };
+const workshop = workshopOf(activity);
+// The workshop is named once, as the link below the other details.
+const meta = activityMeta(activity, lang, { workshop: !workshop });
 const paragraphs = activity.text ? toParagraphs(activity.text[lang]) : [];
 ---
 <article class="ap">
@@ -78,6 +83,11 @@ const paragraphs = activity.text ? toParagraphs(activity.text[lang]) : [];
 
   <h1>{activity.name[lang]}</h1>
   {meta.length > 0 && <p class="ap-meta">{meta.join(' · ')}</p>}
+  {workshop && (
+    <p class="ap-meta">
+      {t.heldIn} <a href={workshopHref(workshop.id, lang)}>{workshop.name[lang]}</a>
+    </p>
+  )}
 
   {signup.length > 0 && (
     <div class="ap-signup">

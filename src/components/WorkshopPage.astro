@@ -1,0 +1,166 @@
+---
+/* One workshop's page: its icon and name, the whole photo, its description,
+ * and the activities held in it. Shared by /verkstader/<id>/ and
+ * /en/workshops/<id>/. Laid out like `CoursePage`. */
+import ActivityList from './ActivityList.astro';
+import { toParagraphs } from '../lib/richtext';
+import type { Activity, Entry, Locale } from '../lib/entries';
+
+interface Props {
+  workshop: Entry;
+  /** Those held in the workshop. */
+  activities: Activity[];
+  lang: Locale;
+}
+
+const { workshop, activities, lang } = Astro.props;
+
+const LABELS = {
+  sv: {
+    back: 'Verkstäder',
+    backHref: '/verkstader/',
+    kind: 'Verkstad',
+    trial: 'På prov',
+    activities: 'Aktiviteter i verkstaden',
+  },
+  en: {
+    back: 'Workshops',
+    backHref: '/en/workshops/',
+    kind: 'Workshop',
+    trial: 'Trial',
+    activities: 'Activities in the workshop',
+  },
+};
+const t = LABELS[lang];
+
+const paragraphs = toParagraphs(workshop.text[lang]);
+---
+<article class="wp">
+  <p class="wp-back">
+    <a href={t.backHref}>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      {t.back}
+    </a>
+  </p>
+
+  <div class="wp-head">
+    {workshop.icon && (
+      <span class="wp-icon" aria-hidden="true">
+        <img src={workshop.icon} alt="" />
+      </span>
+    )}
+    <div>
+      <h1>{workshop.name[lang]}</h1>
+      <p class="wp-kind">
+        {t.kind}
+        {workshop.status === 'trial' && <span class="wp-trial">{t.trial}</span>}
+      </p>
+    </div>
+  </div>
+
+  {workshop.image && <img class="wp-photo" src={workshop.image} alt={workshop.imageAlt[lang]} />}
+
+  {paragraphs.length > 0 && (
+    <div class="wp-text">
+      {paragraphs.map(html => <p set:html={html} />)}
+    </div>
+  )}
+
+  {activities.length > 0 && (
+    <section class="wp-section">
+      <ActivityList sections={[{ activities }]} lang={lang} title={t.activities} level={2} />
+    </section>
+  )}
+</article>
+
+<style>
+  .wp-back {
+    margin: 0 0 16px;
+    font-size: 0.95rem;
+  }
+  .wp-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .wp-back svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wp-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  /* White, so the black SVG reads the same in both themes. */
+  .wp-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: #fff;
+  }
+  .wp-icon img {
+    width: 68px;
+    height: 68px;
+  }
+  .wp h1 {
+    margin: 0;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .wp-kind {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 0;
+    color: var(--text-muted);
+  }
+  .wp-trial {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--brand-amber);
+    color: #111827;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  /* The whole photo, in its own proportions: not cropped to a ratio. */
+  .wp-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 560px;
+    object-fit: contain;
+    object-position: left center;
+    border-radius: var(--radius-lg);
+  }
+  .wp-text {
+    margin-top: 16px;
+  }
+  .wp-text p {
+    overflow-wrap: anywhere;
+  }
+  .wp-section {
+    margin-top: 40px;
+  }
+  @media (max-width: 767px) {
+    .wp-icon {
+      width: 72px;
+      height: 72px;
+    }
+    .wp-icon img {
+      width: 50px;
+      height: 50px;
+    }
+  }
+</style>

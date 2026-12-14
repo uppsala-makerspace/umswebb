@@ -26,6 +26,9 @@ const LABELS = {
     pastCapped: (n: number) => `Visar de ${n} senaste.`,
     none: 'Inga tillfällen är inplanerade just nu.',
     where: 'Anmälan görs i appen för medlemmar.',
+    // Longer than "Ingen anmälan" in lists: the box has room for it.
+    noneWhat: 'Ingen anmälan behövs',
+    noneWhere: 'Det är bara att komma.',
   },
   en: {
     back: 'All activities',
@@ -35,6 +38,8 @@ const LABELS = {
     pastCapped: (n: number) => `Showing the ${n} latest.`,
     none: 'Nothing is planned right now.',
     where: 'Sign up in the member app.',
+    noneWhat: 'No registration needed',
+    noneWhere: 'Just come along.',
   },
 };
 const t = LABELS[lang];
@@ -45,6 +50,7 @@ const PAST_CAP = 10;
 
 const meta = activityMeta(activity, lang);
 const signup = activitySignUp(activity, lang);
+const signsUp = activity.registration !== 'none';
 const paragraphs = activity.text ? toParagraphs(activity.text[lang]) : [];
 ---
 <article class="ap">
@@ -64,10 +70,10 @@ const paragraphs = activity.text ? toParagraphs(activity.text[lang]) : [];
 
   {signup.length > 0 && (
     <div class="ap-signup">
-      <RegistrationIcon required={activity.registration === 'required'} />
+      {signsUp && <RegistrationIcon required={activity.registration === 'required'} />}
       <div>
-        <span class="ap-signup-what">{signup.join(' · ')}</span>
-        <span class="ap-signup-where">{t.where}</span>
+        <span class="ap-signup-what">{signsUp ? signup.join(' · ') : t.noneWhat}</span>
+        <span class="ap-signup-where">{signsUp ? t.where : t.noneWhere}</span>
       </div>
     </div>
   )}

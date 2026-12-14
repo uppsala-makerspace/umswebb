@@ -9,6 +9,7 @@ const LABELS = {
     cost: (kr: number) => `${kr} kr`,
     hours: 'tim',
     registration: { required: 'Anmälan krävs', optional: 'Anmälan möjlig' },
+    noRegistration: 'Ingen anmälan',
     seats: (n: number) => (n === 1 ? '1 plats' : `${n} platser`),
   },
   en: {
@@ -16,6 +17,7 @@ const LABELS = {
     cost: (kr: number) => `SEK ${kr}`,
     hours: 'h',
     registration: { required: 'Registration required', optional: 'Registration optional' },
+    noRegistration: 'No registration',
     seats: (n: number) => (n === 1 ? '1 seat' : `${n} seats`),
   },
 };
@@ -43,10 +45,11 @@ export function activityMeta(activity: Activity, lang: Locale): string[] {
   ].filter((part): part is string => Boolean(part));
 }
 
-/** "Anmälan krävs · 8 platser", or nothing when one doesn't sign up. */
+/** "Anmälan krävs · 8 platser", or "Ingen anmälan": said outright, as
+ * silence left people asking whether they could sign up for an open house. */
 export function activitySignUp(activity: Activity, lang: Locale): string[] {
   const t = LABELS[lang];
-  if (activity.registration === 'none') return [];
+  if (activity.registration === 'none') return [t.noRegistration];
   return [
     t.registration[activity.registration],
     activity.seats !== undefined ? t.seats(activity.seats) : undefined,

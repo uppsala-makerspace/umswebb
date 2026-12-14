@@ -1,0 +1,185 @@
+---
+/* One course's page: its photo, name and description, its semesters, the
+ * activities given in it and their occasions to come. Shared by
+ * /aktiviteter/<id>/ and /en/activities/<id>/ — a course sits beside the
+ * activities, as entry ids never clash. Laid out like `ActivityPage`. */
+import ActivityList from './ActivityList.astro';
+import OccasionList from './OccasionList.astro';
+import RegistrationIcon from './RegistrationIcon.astro';
+import { toParagraphs } from '../lib/richtext';
+import { semesterDates, semesterEnrolment, semesterPrice } from '../lib/activityText';
+import type { Course, Locale } from '../lib/entries';
+
+interface Props {
+  course: Course;
+  lang: Locale;
+}
+
+const { course, lang } = Astro.props;
+
+const LABELS = {
+  sv: {
+    back: 'Aktiviteter & kurser',
+    backHref: '/aktiviteter/',
+    semesters: 'Terminer',
+    howTo: 'Man anmäler sig till en hel termin och kommer sedan när man vill.',
+    noSemester: 'Ingen termin är planerad just nu.',
+    activities: 'Kursens aktiviteter',
+    upcoming: 'Kommande tillfällen',
+    none: 'Inga tillfällen är inplanerade just nu.',
+  },
+  en: {
+    back: 'Activities & courses',
+    backHref: '/en/activities/',
+    semesters: 'Terms',
+    howTo: 'One enrols for a whole term, then comes whenever one likes.',
+    noSemester: 'No term is planned right now.',
+    activities: 'Activities in the course',
+    upcoming: 'Coming up',
+    none: 'Nothing is planned right now.',
+  },
+};
+const t = LABELS[lang];
+
+const paragraphs = course.text ? toParagraphs(course.text[lang]) : [];
+---
+<article class="cp">
+  <p class="cp-back">
+    <a href={t.backHref}>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      {t.back}
+    </a>
+  </p>
+
+  {course.photo && <img class="cp-photo" src={course.photo} alt={course.imageAlt[lang]} />}
+
+  <h1>{course.name[lang]}</h1>
+
+  {paragraphs.length > 0 && (
+    <div class="cp-text">
+      {paragraphs.map(html => <p set:html={html} />)}
+    </div>
+  )}
+
+  <section class="cp-section">
+    <h2>{t.semesters}</h2>
+    <p class="cp-note">{t.howTo}</p>
+    {course.semesters.length === 0 ? (
+      <p class="cp-note">{t.noSemester}</p>
+    ) : (
+      <ul class="cp-semesters">
+        {course.semesters.map(semester => (
+          <li class="cp-semester">
+            <h3>{semester.name[lang]}</h3>
+            <p class="cp-semester-meta">
+              {semesterDates(semester, lang)} · {semesterPrice(semester, lang)}
+            </p>
+            <p class="cp-semester-enrol" data-open={semester.enrolmentOpen ? '' : undefined}>
+              <RegistrationIcon required={semester.enrolmentOpen} />
+              {semesterEnrolment(semester, lang)}
+            </p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  {course.activities.length > 0 && (
+    <section class="cp-section">
+      <ActivityList sections={[{ activities: course.activities }]} lang={lang} title={t.activities} level={2} />
+    </section>
+  )}
+
+  <section class="cp-section">
+    <h2>{t.upcoming}</h2>
+    <OccasionList occasions={course.upcoming} lang={lang} details={false} nested empty={t.none} />
+  </section>
+</article>
+
+<style>
+  .cp-back {
+    margin: 0 0 16px;
+    font-size: 0.95rem;
+  }
+  .cp-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cp-back svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* Shown whole, in its own proportions: a course's picture may be a logo or
+   * lettering, which cropping to a fixed ratio would cut off. */
+  .cp-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
+    object-position: left center;
+    margin-bottom: 24px;
+    border-radius: var(--radius-lg);
+  }
+  .cp h1 {
+    margin-bottom: 0.25rem;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .cp-text {
+    margin-top: 16px;
+  }
+  .cp-text p {
+    overflow-wrap: anywhere;
+  }
+  .cp-section {
+    margin-top: 40px;
+  }
+  .cp-section h2 {
+    margin: 0;
+  }
+  .cp-note {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+  }
+  .cp-semesters {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+  .cp-semester {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .cp-semester h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .cp-semester-meta {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+  }
+  .cp-semester-enrol {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 0;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+  .cp-semester-enrol[data-open] {
+    color: var(--text);
+    font-weight: 600;
+  }
+</style>

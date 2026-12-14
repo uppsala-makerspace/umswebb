@@ -1,21 +1,37 @@
 ---
-/* Every published activity, each linking to its own page, shown either as a
+/* Published activities, each linking to its own page, shown either as a
  * grid of photos with titles or as a list of cards with the details and one
- * line of the description. One markup serves both; `data-view` on the list
- * picks the layout, and the toggle by the heading switches it.
+ * line of the description. One markup serves both; `data-view` on the lists
+ * picks the layout, and the toggle by the heading switches all of them.
+ *
+ * In `sections`: on /aktiviteter/ first those of no course, then one section
+ * per course under its name; on a course's page just its own. `level` is the
+ * heading level of `title`; sections and cards take the levels below it.
  *
  * Shared by /aktiviteter/ and /en/activities/; everything language-dependent
  * is in `LABELS` here or in `lib/activityText.ts`. */
 import type { Activity, Locale } from '../lib/entries';
 import { activityHref, activityMeta, activitySignUp, plainText } from '../lib/activityText';
 
-interface Props {
+interface Section {
+  /** A heading of its own, linked to `href` when given. */
+  title?: string;
+  href?: string;
+  /** A line under the heading. */
+  intro?: string;
   activities: Activity[];
-  lang: Locale;
-  title: string;
 }
 
-const { activities, lang, title } = Astro.props;
+interface Props {
+  sections: Section[];
+  lang: Locale;
+  title: string;
+  level?: 1 | 2;
+}
+
+const { sections, lang, title, level = 1 } = Astro.props;
+const Title = `h${level}` as 'h1' | 'h2';
+const SectionHeading = `h${level + 1}` as 'h2' | 'h3';
 
 const LABELS = {
   sv: {
@@ -50,10 +66,12 @@ const whenFmt = new Intl.DateTimeFormat(t.locale, {
   minute: '2-digit',
 });
 
-const sorted = [...activities].sort((a, b) => a.name[lang].localeCompare(b.name[lang], t.locale));
+const byName = (activities: Activity[]) =>
+  [...activities].sort((a, b) => a.name[lang].localeCompare(b.name[lang], t.locale));
+const shown = sections.filter(section => section.activities.length > 0);
 ---
 <div class="al-head">
-  <h1>{title}</h1>
+  <Title class="al-title">{title}</Title>
   {/* Only with JS, which is what switches the view. */}
   <div class="al-views" role="group" aria-label={t.view} data-al-views hidden>
     <button type="button" class="al-view" data-al-view="grid" aria-pressed="true" aria-label={t.grid} title={t.grid}>
@@ -74,60 +92,74 @@ const sorted = [...activities].sort((a, b) => a.name[lang].localeCompare(b.name[
 
 <slot />
 
-{sorted.length === 0 ? (
+{shown.length === 0 ? (
   <p class="al-empty">{t.empty}</p>
 ) : (
-  <ul class="al" data-view="grid" data-al-list>
-    {sorted.map(activity => {
-      const meta = [...activityMeta(activity, lang), ...activitySignUp(activity, lang)];
-      return (
-        <li id={activity.id}>
-          <a class="al-card" href={activityHref(activity.id, lang)}>
-            <div class="al-media">
-              {activity.image ? (
-                <img src={activity.image} alt={activity.imageAlt[lang]} loading="lazy" decoding="async" />
-              ) : (
-                /* No photo: a quiet placeholder keeps the grid even. */
-                <svg class="al-placeholder" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <circle cx="9" cy="9" r="2" />
-                  <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
-                </svg>
-              )}
-            </div>
-            <div class="al-content">
-              <h2 class="al-name">{activity.name[lang]}</h2>
-              {meta.length > 0 && <span class="al-meta">{meta.join(' · ')}</span>}
-              {activity.text && <span class="al-desc">{plainText(activity.text[lang])}</span>}
-              <span class="al-next">
-                {activity.next ? (
-                  <>
-                    {t.next}{' '}
-                    <time datetime={activity.next.start}>{whenFmt.format(new Date(activity.next.start))}</time>
-                    {activity.planned > 1 && <span class="al-count"> ({t.planned(activity.planned)})</span>}
-                  </>
-                ) : (
-                  t.none
-                )}
-              </span>
-            </div>
-          </a>
-        </li>
-      );
-    })}
-  </ul>
+  shown.map(section => {
+    // Cards sit a level below their section's heading, or the page's.
+    const CardHeading = `h${level + (section.title ? 2 : 1)}` as 'h2' | 'h3' | 'h4';
+    return (
+      <section class="al-section">
+        {section.title && (
+          <SectionHeading class="al-section-title">
+            {section.href ? <a href={section.href}>{section.title}</a> : section.title}
+          </SectionHeading>
+        )}
+        {section.intro && <p class="al-section-intro">{section.intro}</p>}
+        <ul class="al" data-view="grid" data-al-list>
+          {byName(section.activities).map(activity => {
+            const meta = [...activityMeta(activity, lang), ...activitySignUp(activity, lang)];
+            return (
+              <li id={activity.id}>
+                <a class="al-card" href={activityHref(activity.id, lang)}>
+                  <div class="al-media">
+                    {activity.image ? (
+                      <img src={activity.image} alt={activity.imageAlt[lang]} loading="lazy" decoding="async" />
+                    ) : (
+                      /* No photo: a quiet placeholder keeps the grid even. */
+                      <svg class="al-placeholder" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="9" cy="9" r="2" />
+                        <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+                      </svg>
+                    )}
+                  </div>
+                  <div class="al-content">
+                    <CardHeading class="al-name">{activity.name[lang]}</CardHeading>
+                    {meta.length > 0 && <span class="al-meta">{meta.join(' · ')}</span>}
+                    {activity.text && <span class="al-desc">{plainText(activity.text[lang])}</span>}
+                    <span class="al-next">
+                      {activity.next ? (
+                        <>
+                          {t.next}{' '}
+                          <time datetime={activity.next.start}>{whenFmt.format(new Date(activity.next.start))}</time>
+                          {activity.planned > 1 && <span class="al-count"> ({t.planned(activity.planned)})</span>}
+                        </>
+                      ) : (
+                        t.none
+                      )}
+                    </span>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
+  })
 )}
 
 <script>
   /* The chosen view is a per-visitor convenience: remembered when storage
    * works, and the page is fine without it. */
   const KEY = 'ums-activities-view';
-  const list = document.querySelector<HTMLElement>('[data-al-list]');
+  const lists = [...document.querySelectorAll<HTMLElement>('[data-al-list]')];
   const group = document.querySelector<HTMLElement>('[data-al-views]');
-  if (list && group) {
+  if (lists.length > 0 && group) {
     const buttons = [...group.querySelectorAll<HTMLButtonElement>('[data-al-view]')];
     const show = (view: string) => {
-      list.dataset.view = view;
+      for (const list of lists) list.dataset.view = view;
       for (const button of buttons) {
         button.setAttribute('aria-pressed', String(button.dataset.alView === view));
       }
@@ -160,9 +192,19 @@ const sorted = [...activities].sort((a, b) => a.name[lang].localeCompare(b.name[
     gap: 16px;
     margin-bottom: 1rem;
   }
-  .al-head h1 {
+  .al-head .al-title {
     flex: 1;
     margin: 0;
+  }
+  .al-section + .al-section {
+    margin-top: 40px;
+  }
+  .al-section-title {
+    margin: 0;
+  }
+  .al-section-intro {
+    margin: 4px 0 0;
+    color: var(--text-muted);
   }
   .al-views {
     flex: 0 0 auto;

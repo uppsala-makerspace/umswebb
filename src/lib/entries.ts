@@ -38,6 +38,9 @@ const MAX_IMAGE_WIDTH = 1200;
 const THUMB_WIDTH = 480;
 // Occasion photos unfold under the description in the calendar's text column.
 const OCCASION_IMAGE_WIDTH = 960;
+// Part of every cached image's name; change it when `encodeImage()` changes
+// what it makes, or the old files stay in use. "-e2": PNG kept for transparency.
+const IMAGE_ENCODING = '-e2';
 
 // The API may leave out either language; the site always shows something, so a
 // missing one falls back to the other.
@@ -89,12 +92,12 @@ const activityEventSchema = z.object({
 const entrySchema = z.object({
   id: z.string(),
   kind: z.string(),
-  // Workshops and areas of interest carry "established" or "trial" in
+  // Workshops, areas of interest and courses carry "established" or "trial" in
   // `status`; groups carry "function" in `type`.
   status: z.string().optional(),
   type: z.string().optional(),
   name: localized,
-  // Workshops, areas of interest and groups: the ids of their categories.
+  // Workshops, areas of interest, courses and groups: the ids of their categories.
   categories: z.array(z.string()).optional(),
   /* Absolute on a dev instance, relative on the deployed one — see
    * `assetUrl()`, which resolves both. */
@@ -121,6 +124,18 @@ const entrySchema = z.object({
   /* Its events that are over, latest first — at most the 10 latest: umsme
    * caps the list, so this is never an activity's whole history. */
   pastEvents: z.array(activityEventSchema).optional(),
+  // Courses only (`kind: "course"`): the semesters under way or to come.
+  semesters: z
+    .array(
+      z.object({
+        name: localized,
+        start: z.string(),
+        end: z.string(),
+        price: z.number().optional(),
+        enrolmentOpen: z.boolean(),
+      })
+    )
+    .optional(),
 });
 
 // An event that belongs to no activity, such as a cleaning day.
@@ -212,6 +227,8 @@ export type Occasion = {
   text?: Record<Locale, string>;
   /** The activity it is an event of; absent for a free-standing one. */
   activity?: { id: string; name: Record<Locale, string> };
+  /** The course it is held in, when it is. */
+  course?: { id: string; name: Record<Locale, string> };
   category?: Record<Locale, string>;
   /** The room's name from the floor plans. */
   place?: Record<Locale, string>;
@@ -242,6 +259,8 @@ export type Activity = {
   category?: Record<Locale, string>;
   place?: Record<Locale, string>;
   workshop?: { id: string; name: Record<Locale, string> };
+  /** The course it is given in, when it is: one enrols in a semester of it. */
+  course?: { id: string; name: Record<Locale, string> };
   cost?: number;
   membersOnly: boolean;
   durationMinutes?: number;
@@ -262,6 +281,33 @@ export type Activity = {
   next?: { id: string; start: string };
   /** How many occasions to come are planned, cancelled ones excluded. */
   planned: number;
+};
+
+/** A term of a course: one enrols in it as a whole and attends at will. */
+export type Semester = {
+  name: Record<Locale, string>;
+  /** First and last day, YYYY-MM-DD. */
+  start: string;
+  end: string;
+  /** In kronor per participant; 0 when free; absent when the buyer sets it. */
+  price?: number;
+  /** Whether members may enrol, in the app. */
+  enrolmentOpen: boolean;
+};
+
+/** Kursverksamhet, such as the Saturday courses: semesters, and the activities given in it. */
+export type Course = {
+  id: string;
+  name: Record<Locale, string>;
+  text?: Record<Locale, string>;
+  /** Local path to the cached photo, sized for the top of the course's page. */
+  photo?: string;
+  imageAlt: Record<Locale, string>;
+  /** Under way or to come, earliest first. */
+  semesters: Semester[];
+  activities: Activity[];
+  /** Every occasion to come of its activities, soonest first. */
+  upcoming: Occasion[];
 };
 
 export type { Locale };
@@ -327,6 +373,12 @@ async function fetchAndCache(): Promise<PublicData> {
     ...entries.filter(isPresented).map(async entry => {
       if (entry.icon) entryIcons.set(entry.id, await cacheAsset(entry.icon, 'icon'));
       if (entry.image) entryImages.set(entry.id, await cacheAsset(entry.image, 'image'));
+    }),
+    // Only shown at the top of the course's own page.
+    ...entries.filter(isCourse).map(async course => {
+      if (course.image) {
+        entryImages.set(course.id, await cacheAsset(course.image, 'image', OCCASION_IMAGE_WIDTH));
+      }
     }),
     ...entries.filter(isActivity).map(async activity => {
       if (activity.image) {
@@ -484,6 +536,8 @@ function describer(data: PublicData) {
     const workshop = source.workshop ? entryById.get(source.workshop) : undefined;
     return {
       text: source.text,
+      // What it is shown at may be a course, which changes what signing up means.
+      course: workshop && isCourse(workshop) ? { id: workshop.id, name: workshop.name } : undefined,
       category: source.category ? categoryById.get(source.category) : undefined,
       place: space ? spaceByKey.get(spaceKey(space.spaceId, space.floor)) : undefined,
       workshop: workshop ? { id: workshop.id, name: workshop.name } : undefined,
@@ -496,6 +550,7 @@ function describer(data: PublicData) {
 }
 
 const isActivity = (entry: z.infer<typeof entrySchema>) => entry.kind === 'activity';
+const isCourse = (entry: z.infer<typeof entrySchema>) => entry.kind === 'course';
 
 /** Every occasion to come, of activities and free-standing, soonest first. */
 export async function getOccasions(): Promise<Occasion[]> {
@@ -569,6 +624,26 @@ export async function getActivities(): Promise<Activity[]> {
   });
 }
 
+/** Every published course, in the order the API returned them, with its activities. */
+export async function getCourses(): Promise<Course[]> {
+  const data = await loadPublicData();
+  const activities = await getActivities();
+
+  return data.entries.filter(isCourse).map(course => {
+    const own = activities.filter(activity => activity.course?.id === course.id);
+    return {
+      id: course.id,
+      name: course.name,
+      text: course.text,
+      photo: data.assets.entryImages.get(course.id),
+      imageAlt: altFor(course.name),
+      semesters: course.semesters ?? [],
+      activities: own,
+      upcoming: own.flatMap(activity => activity.upcoming).sort((a, b) => a.start.localeCompare(b.start)),
+    };
+  });
+}
+
 /* The API hands out asset references relative to itself on a deployed instance
  * (`/api/spaces/…`) and absolute on a dev one (`http://localhost:3000/api/…`).
  * Resolving against the endpoint covers both, and keeps the `?v=` stamp that the
@@ -582,8 +657,10 @@ async function cacheAsset(
 ): Promise<string> {
   const url = assetUrl(raw);
   const base = cacheFileName(url, kind === 'icon' ? '.svg' : '.jpg');
-  // A smaller size is a different file, even of the same version.
-  const name = width === MAX_IMAGE_WIDTH ? base : base.replace(/(\.\w+)$/, `-w${width}$1`);
+  // A smaller size is a different file, even of the same version. Images also
+  // carry how they are encoded, so a change to that is never a cache hit.
+  const suffix = [width === MAX_IMAGE_WIDTH ? '' : `-w${width}`, kind === 'image' ? IMAGE_ENCODING : ''].join('');
+  const name = base.replace(/(\.\w+)$/, `${suffix}$1`);
   const target = join(CACHE_DIR, name);
   if (await exists(target)) return `${CACHE_URL}/${name}`;
 
@@ -593,18 +670,17 @@ async function cacheAsset(
   // The API serves full-resolution photos (~2 MB); downscale for the web.
   // Encoded in memory and written in one go, so a failed encode can't leave a
   // half-written file behind that the next build would take for a cache hit.
-  await writeFile(
-    target,
-    kind === 'image'
-      ? await sharp(bytes)
-          .rotate()
-          .resize({ width, withoutEnlargement: true })
-          .jpeg({ quality: 82 })
-          .toBuffer()
-      : bytes
-  );
+  await writeFile(target, kind === 'image' ? await encodeImage(bytes, width) : bytes);
 
   return `${CACHE_URL}/${name}`;
+}
+
+/* JPEG for photos; PNG for a picture with transparency, such as a logo on no
+ * background, which JPEG would fill in black. */
+async function encodeImage(bytes: Uint8Array, width: number): Promise<Buffer> {
+  const image = sharp(bytes).rotate().resize({ width, withoutEnlargement: true });
+  const { hasAlpha } = await sharp(bytes).metadata();
+  return hasAlpha ? image.png({ compressionLevel: 9 }).toBuffer() : image.jpeg({ quality: 82 }).toBuffer();
 }
 
 // No `?v=` stamp on these, so there's nothing to compare — always re-fetch and

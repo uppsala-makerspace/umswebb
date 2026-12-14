@@ -1,21 +1,37 @@
 ---
-/* All activities published in umsme, each linking to its own page. Not in
- * the menu yet; reached from the calendar. See `getActivities()`. */
+/* All activities and courses published in umsme, each linking to its own
+ * page: first the activities of no course, then each course with its own.
+ * See `getActivities()` and `getCourses()`. */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ActivityList from '../../../components/ActivityList.astro';
-import { getActivities } from '../../../lib/entries';
+import { getActivities, getCourses } from '../../../lib/entries';
+import { courseHref, semesterSummary } from '../../../lib/activityText';
 
 const activities = await getActivities();
+const courses = await getCourses();
+
+const sections = [
+  { activities: activities.filter(activity => !activity.course) },
+  ...courses.map(course => ({
+    title: course.name.en,
+    href: courseHref(course.id, 'en'),
+    // The semester under way or the next one.
+    intro: course.semesters[0] && semesterSummary(course.semesters[0], 'en'),
+    activities: course.activities,
+  })),
+];
 ---
 <BaseLayout
-  title="Activities — Uppsala Makerspace"
-  description="What Uppsala Makerspace does again and again: introductions, open evenings, circles and more."
+  title="Activities & courses — Uppsala Makerspace"
+  description="What Uppsala Makerspace does again and again, and its courses: introductions, open evenings, Saturday courses and more."
   lang="en"
 >
-  <ActivityList activities={activities} lang="en" title="Activities">
+  <ActivityList sections={sections} lang="en" title="Activities & courses">
     <p>
-      These are the things we do again and again. For when they happen next, see
-      the <a href="/en/calendar/">calendar</a>.
+      These are the things we do again and again. Some of them are given in
+      courses, such as the Saturday courses: there one enrols for a whole term,
+      then comes whenever one likes. Read more on each course's page. For when
+      things happen next, see the <a href="/en/calendar/">calendar</a>.
     </p>
   </ActivityList>
 </BaseLayout>

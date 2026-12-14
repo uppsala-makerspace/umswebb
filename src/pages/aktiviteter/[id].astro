@@ -1,21 +1,27 @@
 ---
-/* One activity's page, for every activity published in umsme. The id follows
- * the activity's Swedish name, so renaming it moves the page. */
+/* One activity's page, or one course's, for every one published in umsme.
+ * Entry ids are unique across kinds, so the two share this route. The id
+ * follows the Swedish name, so renaming it moves the page. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ActivityPage from '../../components/ActivityPage.astro';
-import { getActivities, type Activity } from '../../lib/entries';
+import CoursePage from '../../components/CoursePage.astro';
+import { getActivities, getCourses, type Activity, type Course } from '../../lib/entries';
 import { plainText } from '../../lib/activityText';
 
 export async function getStaticPaths() {
-  return (await getActivities()).map(activity => ({ params: { id: activity.id }, props: { activity } }));
+  return [
+    ...(await getActivities()).map(activity => ({ params: { id: activity.id }, props: { activity } })),
+    ...(await getCourses()).map(course => ({ params: { id: course.id }, props: { course } })),
+  ];
 }
 
-const { activity } = Astro.props as { activity: Activity };
+const { activity, course } = Astro.props as { activity?: Activity; course?: Course };
+const entry = (activity ?? course)!;
 ---
 <BaseLayout
-  title={`${activity.name.sv} — Uppsala Makerspace`}
-  description={activity.text ? plainText(activity.text.sv).slice(0, 160) : activity.name.sv}
+  title={`${entry.name.sv} — Uppsala Makerspace`}
+  description={entry.text ? plainText(entry.text.sv).slice(0, 160) : entry.name.sv}
   lang="sv"
 >
-  <ActivityPage activity={activity} lang="sv" />
+  {activity ? <ActivityPage activity={activity} lang="sv" /> : <CoursePage course={course!} lang="sv" />}
 </BaseLayout>

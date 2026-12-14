@@ -12,7 +12,7 @@ import ActivityIcon from './ActivityIcon.astro';
 import RegistrationIcon from './RegistrationIcon.astro';
 import { toParagraphs } from '../lib/richtext';
 import type { Locale, Occasion } from '../lib/entries';
-import { activityHref } from '../lib/activityText';
+import { activityHref, noSignUpText } from '../lib/activityText';
 
 interface Props {
   occasions: Occasion[];
@@ -53,7 +53,6 @@ const LABELS = {
     activityMore: 'Läs mer om aktiviteten',
     activityIcon: (name: string) => `Läs mer om aktiviteten ${name}`,
     registration: { required: 'Anmälan krävs', optional: 'Anmälan möjlig' },
-    noRegistration: 'Ingen anmälan',
     seatsLeft: (left: number, all: number) => `${left} av ${all} platser kvar`,
     full: 'Fullbokat',
     fullShort: 'Fullt',
@@ -72,7 +71,6 @@ const LABELS = {
     activityMore: 'Read more about the activity',
     activityIcon: (name: string) => `Read more about the activity ${name}`,
     registration: { required: 'Registration required', optional: 'Registration optional' },
-    noRegistration: 'No registration',
     seatsLeft: (left: number, all: number) => `${left} of ${all} seats left`,
     full: 'Fully booked',
     fullShort: 'Full',
@@ -153,7 +151,7 @@ for (const occasion of occasions) {
             occasion.cost !== undefined ? t.cost(occasion.cost) : undefined,
             // Said outright, or people ask whether they can sign up.
             !past && !occasion.cancelled && occasion.registration === 'none'
-              ? t.noRegistration
+              ? noSignUpText(occasion.course, lang)
               : undefined,
           ].filter(Boolean);
           const paragraphs = details && occasion.text ? toParagraphs(occasion.text[lang]) : [];

@@ -17,7 +17,7 @@ export const primaryNav: NavItem[] = [
   { href: { sv: '/verkstader/',      en: '/en/workshops/' },       label: { sv: 'Verkstäder',     en: 'Workshops' } },
   { href: { sv: '/lokalen/',         en: '/en/our-space/' },       label: { sv: 'Vår lokal',      en: 'Our space' } },
   { href: { sv: '/bli-medlem/',      en: '/en/become-a-member/' }, label: { sv: 'Bli medlem',     en: 'Become a member' } },
-  { href: { sv: '/aktiviteter/',     en: '/en/activities/' },      label: { sv: 'Aktiviteter',    en: 'Activities' } },
+  { href: { sv: '/aktiviteter/',     en: '/en/activities/' },      label: { sv: 'Aktiviteter & kurser', en: 'Activities & courses' } },
   { href: { sv: '/kalender/',        en: '/en/calendar/' },        label: { sv: 'Kalendern',      en: 'Calendar' } },
   { href: { sv: '/vanliga-fragor/',  en: '/en/faq/' },             label: { sv: 'Vanliga frågor', en: 'FAQ' } },
   { href: { sv: '/om/',              en: '/en/about/' },           label: { sv: 'Om oss',         en: 'About' } },

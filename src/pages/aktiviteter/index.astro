@@ -1,21 +1,37 @@
 ---
-/* All activities published in umsme, each linking to its own page. Not in
- * the menu yet; reached from the calendar. See `getActivities()`. */
+/* All activities and courses published in umsme, each linking to its own
+ * page: first the activities of no course, then each course with its own.
+ * See `getActivities()` and `getCourses()`. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ActivityList from '../../components/ActivityList.astro';
-import { getActivities } from '../../lib/entries';
+import { getActivities, getCourses } from '../../lib/entries';
+import { courseHref, semesterSummary } from '../../lib/activityText';
 
 const activities = await getActivities();
+const courses = await getCourses();
+
+const sections = [
+  { activities: activities.filter(activity => !activity.course) },
+  ...courses.map(course => ({
+    title: course.name.sv,
+    href: courseHref(course.id, 'sv'),
+    // The semester under way or the next one.
+    intro: course.semesters[0] && semesterSummary(course.semesters[0], 'sv'),
+    activities: course.activities,
+  })),
+];
 ---
 <BaseLayout
-  title="Aktiviteter — Uppsala Makerspace"
-  description="Det Uppsala Makerspace gör återkommande: introduktioner, öppna kvällar, cirklar och mer."
+  title="Aktiviteter & kurser — Uppsala Makerspace"
+  description="Det Uppsala Makerspace gör återkommande, och kurserna: introduktioner, öppna kvällar, lördagskurser och mer."
   lang="sv"
 >
-  <ActivityList activities={activities} lang="sv" title="Aktiviteter">
+  <ActivityList sections={sections} lang="sv" title="Aktiviteter & kurser">
     <p>
-      Det här är sådant vi gör återkommande. När nästa tillfälle är hittar du
-      i <a href="/kalender/">kalendern</a>.
+      Det här är sådant vi gör återkommande. En del av det ges inom kurser,
+      som Lördagskurserna: där anmäler man sig till en hel termin och kommer
+      sedan när man vill. Läs mer på kursens egen sida. När nästa tillfälle
+      är hittar du i <a href="/kalender/">kalendern</a>.
     </p>
   </ActivityList>
 </BaseLayout>

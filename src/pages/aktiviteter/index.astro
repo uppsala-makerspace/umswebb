@@ -14,7 +14,7 @@ const sections = [
   { activities: activities.filter(activity => !activity.course) },
   ...courses.map(course => ({
     title: course.name.sv,
-    href: courseHref(course.id, 'sv'),
+    link: { href: courseHref(course.id, 'sv'), label: 'Om kursen' },
     // The semester under way or the next one.
     intro: course.semesters[0] && semesterSummary(course.semesters[0], 'sv'),
     activities: course.activities,
